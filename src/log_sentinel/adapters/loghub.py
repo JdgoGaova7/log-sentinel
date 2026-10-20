@@ -40,3 +40,21 @@ def ssh_lines(path: Path, year: int = 2018):
             month, day, time, _host, rest = line.rstrip("\n").split(None, 4)
             ts = datetime.strptime(f"{year} {month} {day} {time}", "%Y %b %d %H:%M:%S").timestamp()
             yield ts, rest
+
+
+def read_lines(path: Path, wanted) -> dict[int, str]:
+    """The given line numbers of a big log file, in one pass."""
+    wanted = {int(i) for i in wanted}
+    out = {}
+    with open(path, errors="replace") as f:
+        for i, line in enumerate(f):
+            if i in wanted:
+                out[i] = line.rstrip("\n")
+                if len(out) == len(wanted):
+                    break
+    return out
+
+
+def strip_bgl_label(line: str) -> str:
+    """BGL's first field is the answer (the alert category); a model must never see it."""
+    return line.split(" ", 1)[1]

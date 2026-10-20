@@ -20,6 +20,6 @@ def test_split_trains_on_normal_only_and_keeps_order():
 def test_random_split_spreads_early_anomalies_over_val_and_test():
     import random
     labels = [1] * 50 + [0] * 1000
-    _, val, test = split(list(range(1050)), labels, n_train=500, val_fraction=0.5, order=list(range(1050)),
+    _, val, _ = split(list(range(1050)), labels, n_train=500, val_fraction=0.5, order=list(range(1050)),
                          rng=random.Random(0))
     assert 10 < sum(labels[i] for i in val) < 40

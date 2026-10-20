@@ -1,6 +1,18 @@
 import torch
 
-from log_sentinel.application.logbert import DIST, MASK, PAD, UNK, LogBERT, Vocab, batch, chunks, mask_tokens, score, token_batches
+from log_sentinel.application.logbert import (
+    DIST,
+    MASK,
+    PAD,
+    UNK,
+    LogBERT,
+    Vocab,
+    batch,
+    chunks,
+    mask_tokens,
+    score,
+    token_batches,
+)
 
 
 def test_vocab_maps_unseen_keys_to_unk():

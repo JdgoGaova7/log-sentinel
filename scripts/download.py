@@ -25,8 +25,7 @@ def main(args):
             with httpx.stream("GET", meta["links"]["self"], timeout=600, follow_redirects=True) as resp:
                 resp.raise_for_status()
                 with open(archive, "wb") as f:
-                    for block in resp.iter_bytes(1 << 20):
-                        f.write(block)
+                    f.writelines(resp.iter_bytes(1 << 20))
         algo, expected = meta["checksum"].split(":")
         if hashlib.new(algo, archive.read_bytes()).hexdigest() != expected:
             raise ValueError(f"{key}: checksum mismatch")

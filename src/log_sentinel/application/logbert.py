@@ -191,3 +191,21 @@ def score(model, seqs, center, g_values, mask_ratio=0.5, device="cuda", seed=0):
             miss = masked & ~(found & (hit_rank < g))
             np.add.at(misses[g], owner[idx], miss.sum(1).cpu().numpy())
     return misses, distance
+
+
+@torch.no_grad()
+def explain(model, seq, top=3, device="cuda"):
+    """Mask one key at a time: the rank of the real key among the predictions, and the model's top guesses.
+    Rank 1 is what the model expected; a key it ranks low (or UNK) is what made the sequence look odd."""
+    model.eval()
+    piece = seq[: MAX_LEN - 1]
+    tokens = batch([piece] * len(piece), device)
+    positions = torch.arange(len(piece), device=tokens.device)
+    inputs = tokens.clone()
+    inputs[positions, positions + 1] = MASK
+    logits, _ = model(inputs)
+    logits = logits[positions, positions + 1]
+    truth = tokens[positions, positions + 1]
+    rank = (logits > logits.gather(1, truth.unsqueeze(1))).sum(1) + 1
+    rank = torch.where(truth == UNK, torch.full_like(rank, logits.shape[1]), rank)
+    return rank.tolist(), logits.topk(top, -1).indices.tolist()

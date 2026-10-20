@@ -9,3 +9,4 @@ data/models/
 web/node_modules/
 web/dist/
 .env
+data/demo.json

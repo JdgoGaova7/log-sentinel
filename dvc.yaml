@@ -1,0 +1,65 @@
+stages:
+  download:
+    cmd: uv run scripts/download.py HDFS_v1 BGL SSH
+    deps:
+      - scripts/download.py
+    outs:
+      - data/raw/HDFS_v1
+      - data/raw/BGL
+      - data/raw/SSH
+
+  parse:
+    cmd: uv run scripts/parse.py HDFS_v1 BGL SSH
+    deps:
+      - scripts/parse.py
+      - src/log_sentinel/adapters/drain.py
+      - src/log_sentinel/adapters/loghub.py
+      - data/raw/HDFS_v1
+      - data/raw/BGL
+      - data/raw/SSH
+    outs:
+      - data/parsed
+
+  sequences:
+    cmd: uv run scripts/sequences.py HDFS_v1 BGL
+    deps:
+      - scripts/sequences.py
+      - src/log_sentinel/domain/sequences.py
+      - data/parsed
+    outs:
+      - data/sequences
+
+  logbert:
+    foreach:
+      - {dataset: HDFS_v1, split: random}
+      - {dataset: HDFS_v1, split: chrono}
+      - {dataset: BGL, split: random}
+      - {dataset: BGL, split: chrono}
+    do:
+      cmd: uv run --group ml scripts/train.py ${item.dataset} --split ${item.split}
+      deps:
+        - scripts/train.py
+        - src/log_sentinel/application/logbert.py
+        - src/log_sentinel/domain/detection.py
+        - data/sequences
+      outs:
+        - data/models/logbert_${item.dataset}_${item.split}.pt
+      metrics:
+        - results/detection/logbert_${item.dataset}_${item.split}.json:
+            cache: false
+
+  baselines:
+    foreach:
+      - {dataset: HDFS_v1, split: random}
+      - {dataset: HDFS_v1, split: chrono}
+      - {dataset: BGL, split: random}
+      - {dataset: BGL, split: chrono}
+    do:
+      cmd: uv run --group ml scripts/baselines.py ${item.dataset} --split ${item.split}
+      deps:
+        - scripts/baselines.py
+        - src/log_sentinel/application/baselines.py
+        - data/sequences
+      metrics:
+        - results/detection/baselines_${item.dataset}_${item.split}.json:
+            cache: false

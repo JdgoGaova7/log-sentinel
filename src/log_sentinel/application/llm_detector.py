@@ -23,12 +23,13 @@ Example ({label}):
 """
 
 
-def render(lines: list[str], dedupe: bool, max_lines: int = 120) -> str:
-    """Raw lines, or for long windows each distinct message once with how many times it appeared."""
+def render(lines: list[str], dedupe: bool, max_lines: int = 60, max_chars: int = 200) -> str:
+    """Raw lines, or for long windows each distinct message once with how many times it appeared.
+    Capped so a 5-minute BGL window (some have hundreds of distinct messages) still fits the model's context."""
     if not dedupe:
-        return "\n".join(lines[:max_lines])
+        return "\n".join(line[:max_chars] for line in lines[:max_lines * 2])
     counted = Counter(lines).most_common(max_lines)
-    return "\n".join(f"[{n}x] {line}" for line, n in counted)
+    return "\n".join(f"[{n}x] {line[:max_chars]}" for line, n in counted)
 
 
 def ask(llm: LLM, logs: str, system: str, what: str, unit: str, examples: list[tuple[str, str]] = ()) -> dict:

@@ -1,0 +1,29 @@
+{
+ "dataset": "HDFS_v1",
+ "model": "qwen3:4b-instruct",
+ "shots": 2,
+ "sample": "200 normal + 200 anomalous",
+ "real_prevalence": 0.02952120143064584,
+ "llm": {
+  "precision": 0.9166666666666666,
+  "recall": 0.66,
+  "f1": 0.7674418604651163,
+  "tp": 132,
+  "fp": 12,
+  "fn": 68,
+  "false_positive_rate": 0.06,
+  "precision_at_real_prevalence": 0.2507181929678036,
+  "median_seconds": 6.035
+ },
+ "logbert": {
+  "precision": 1.0,
+  "recall": 0.815,
+  "f1": 0.8980716253443526,
+  "tp": 163,
+  "fp": 0,
+  "fn": 37,
+  "false_positive_rate": 0.0,
+  "precision_at_real_prevalence": 1.0,
+  "median_seconds": 0.0004806816577911377
+ }
+}

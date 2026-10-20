@@ -1,0 +1,25 @@
+[project]
+name = "log-sentinel"
+version = "0.1.0"
+description = "Log anomaly detection with a small transformer (LogBERT) vs. a local LLM, and a triage agent that proposes, never acts"
+readme = "README.md"
+authors = [
+    { name = "Juan Diego", email = "gaova777@utp.edu.co" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "drain3>=0.9.11",
+    "httpx>=0.28.1",
+    "numpy>=2.5.4",
+    "pydantic>=2.14.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.28,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.17.1",
+]

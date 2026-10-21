@@ -1,7 +1,8 @@
 # Specialist vs. general LLM: why not just ask a chatbot whether the logs look wrong?
 
-The same question I asked in my previous project, now for logs. A local LLM (qwen3:4b-instruct, through Ollama) gets
-each sequence and answers "anomalous or normal?", with a reason and a confidence. LogBERT answers the same sequences.
+The same question I asked in my bird-identification project
+([bioclip-colombia](https://github.com/Gaova777/bioclip-colombia)), now for logs. A local LLM (qwen3:4b-instruct,
+through Ollama) gets each sequence and answers "anomalous or normal?", with a reason and a confidence. LogBERT answers the same sequences.
 
 ```
 uv run --group ml scripts/evaluate_llm.py HDFS_v1 --shots 0     # summary_*.json, answers_*.jsonl
@@ -41,8 +42,8 @@ uv run --group ml scripts/evaluate_llm.py BGL --shots 2
   it raises four times as many false alarms (11% vs. 3%). On the real stream, where 11% of windows are anomalous,
   half of its alerts would be false, against one in five for LogBERT.
 - **Its confidence says nothing.** It answered with confidence 90 or more on all 400 HDFS sequences, right or wrong.
-  That's the same pattern as the vision-language model in my previous project: no threshold separates its good
-  answers from its bad ones.
+  That's the same pattern as the vision-language model in my bird-identification project: no threshold separates
+  its good answers from its bad ones.
 - **Cost decides it anyway.** LogBERT scores a sequence in under a millisecond on the GPU. The LLM takes seconds, about
   7,000 to 12,000 times longer. The 575,000 HDFS blocks of this dataset would keep the LLM busy for more than a
   week even with three requests at a time; LogBERT scores them in about 12 seconds.

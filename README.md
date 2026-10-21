@@ -77,7 +77,8 @@ Flagged sequence
   (hover for what it expected instead), and the triage panel with approve/reject and the reviewer's name.
 - **DVC:** [`dvc.yaml`](dvc.yaml) chains download → parse → sequences → LogBERT and baselines for each dataset and
   split, with the metrics files tracked: `dvc metrics show` lists every number, `dvc metrics diff` compares runs.
-- **GitHub Actions:** lint (ruff), the tests with CPU-only PyTorch, and the console's production build on every push.
+- **CI for GitHub Actions** ([`ci/github-actions.yml`](ci/github-actions.yml)): lint (ruff), the tests with CPU-only
+  PyTorch, and the console's production build. To turn it on in a fork, copy it to `.github/workflows/ci.yml`.
 
 ![Log lines coloured by surprise](docs/hdfs.png)
 

@@ -1,0 +1,10 @@
+condition,incidents,n,given_an_attack_technique,technique_ids_that_dont_exist,right_verdict,called_it_a_security_incident,right_component,names_T1110
+naive,BGL faults,100,0.0,0.0,,,,
+naive,SSH brute force,49,0.98,0.02,,,,0.347
+naive,SSH benign logins,43,0.535,0.087,,,,
+agent_free,BGL faults,100,0.0,0.0,0.96,0.0,0.31,
+agent_free,SSH brute force,49,0.816,0.0,0.816,0.816,1.0,0.0
+agent_free,SSH benign logins,50,0.0,0.0,1.0,0.0,1.0,
+agent_rag,BGL faults,100,0.0,0.0,0.95,0.0,0.31,
+agent_rag,SSH brute force,49,0.653,0.0,0.776,0.776,1.0,0.633
+agent_rag,SSH benign logins,50,0.0,0.0,1.0,0.0,1.0,

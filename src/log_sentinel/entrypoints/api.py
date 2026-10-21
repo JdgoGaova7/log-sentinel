@@ -38,7 +38,8 @@ def agent():
     from log_sentinel.application.triage_agent import TechniqueIndex, build
 
     known = techniques(DATA / "raw" / "attack" / "enterprise-attack.json")
-    index = TechniqueIndex(OllamaEmbedder(url=OLLAMA), known, np.load(RESULTS / "triage" / "attack_vectors.npy"))
+    cache = RESULTS / "triage" / "attack_vectors.npy"  # written by scripts/evaluate_triage.py; built here if missing
+    index = TechniqueIndex(OllamaEmbedder(url=OLLAMA), known, np.load(cache) if cache.exists() else None)
     return build(OllamaLLM("qwen3:4b-instruct", url=OLLAMA, num_ctx=15360), index)
 
 

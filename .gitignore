@@ -11,3 +11,4 @@ web/dist/
 .env
 data/demo.json
 data/logs/
+results/triage/attack_vectors.npy

@@ -20,6 +20,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import httpx
 import numpy as np
 
 from log_sentinel.adapters.attack import download, techniques
@@ -98,6 +99,14 @@ def run(args):
     done = {(r["id"], r["condition"]) for r in map(json.loads, log.open())} if log.exists() else set()
 
     def go(job):
+        try:
+            return attempt(job)
+        except (httpx.HTTPError, json.JSONDecodeError) as e:  # a reply cut by the token cap is invalid JSON
+            incident, condition = job
+            return {"id": incident["id"], "condition": condition, "error": type(e).__name__,
+                    **{k: v for k, v in incident.items() if k.startswith("truth")}}
+
+    def attempt(job):
         incident, condition = job
         if condition == "naive":
             logs = "\n".join(incident["lines"])
@@ -124,9 +133,11 @@ def run(args):
 def report(args):
     known = {t["id"] for t in techniques(args.raw / "attack" / "enterprise-attack.json")}
     runs = [json.loads(line) for line in (args.out / "runs.jsonl").open()]
+    failed = [x for x in runs if "error" in x]
+    print(f"{len(failed)} runs failed (no valid reply): " + ", ".join(sorted({x['condition'] for x in failed})))
     rows = []
     for condition in ("naive", "agent_free", "agent_rag"):
-        r = [x for x in runs if x["condition"] == condition]
+        r = [x for x in runs if x["condition"] == condition and "error" not in x]
         groups = {"BGL faults": [x for x in r if x["id"].startswith("bgl")],
                   "SSH brute force": [x for x in r if x["id"].startswith("ssh-brute")],
                   "SSH benign logins": [x for x in r if x["id"].startswith("ssh-benign")]}

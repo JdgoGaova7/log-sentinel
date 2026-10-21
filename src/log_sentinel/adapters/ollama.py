@@ -5,10 +5,11 @@ import httpx
 
 class OllamaLLM:
     def __init__(self, model: str = "qwen3:4b-instruct", url: str = "http://localhost:11434",
-                 num_ctx: int = 15360, temperature: float = 0.0, tracer=None):
+                 num_ctx: int = 15360, temperature: float = 0.0, max_tokens: int = 1024, tracer=None):
         self.name = model
         self.url = url
-        self.options = {"num_ctx": num_ctx, "temperature": temperature}
+        # a small model can loop inside a JSON list until the context is full; cap the reply
+        self.options = {"num_ctx": num_ctx, "temperature": temperature, "num_predict": max_tokens}
         self.client = httpx.Client(timeout=600)
         self.tracer = tracer
 

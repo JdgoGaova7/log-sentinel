@@ -132,6 +132,8 @@ def report(args):
                   "SSH benign logins": [x for x in r if x["id"].startswith("ssh-benign")]}
         for name, g in groups.items():
             n = len(g)
+            if not n:
+                continue
             with_technique = [x for x in g if x.get("techniques")]
             all_ids = [t for x in g for t in (x.get("techniques") or [])]
             row = {"condition": condition, "incidents": name, "n": n,

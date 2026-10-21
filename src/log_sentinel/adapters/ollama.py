@@ -40,9 +40,15 @@ class OllamaEmbedder:
     def __init__(self, model: str = "nomic-embed-text", url: str = "http://localhost:11434"):
         self.model = model
         self.url = url
-        self.client = httpx.Client(timeout=300)
+        self.client = httpx.Client(timeout=120)
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        resp = self.client.post(f"{self.url}/api/embed", json={"model": self.model, "input": texts})
-        resp.raise_for_status()
-        return resp.json()["embeddings"]
+    def embed(self, texts: list[str], retries: int = 3) -> list[list[float]]:
+        # the embedding model shares the GPU with the chat model; loading it can stall a request
+        for attempt in range(retries):
+            try:
+                resp = self.client.post(f"{self.url}/api/embed", json={"model": self.model, "input": texts})
+                resp.raise_for_status()
+                return resp.json()["embeddings"]
+            except httpx.TimeoutException:
+                if attempt == retries - 1:
+                    raise

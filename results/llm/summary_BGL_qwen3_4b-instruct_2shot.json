@@ -1,0 +1,29 @@
+{
+ "dataset": "BGL",
+ "model": "qwen3:4b-instruct",
+ "shots": 2,
+ "sample": "200 normal + 200 anomalous",
+ "real_prevalence": 0.11035693387946167,
+ "llm": {
+  "precision": 0.8947368421052632,
+  "recall": 0.935,
+  "f1": 0.9144254278728606,
+  "tp": 187,
+  "fp": 22,
+  "fn": 13,
+  "false_positive_rate": 0.11,
+  "precision_at_real_prevalence": 0.5132383544101169,
+  "median_seconds": 10.99
+ },
+ "logbert": {
+  "precision": 0.9662921348314607,
+  "recall": 0.86,
+  "f1": 0.9100529100529101,
+  "tp": 172,
+  "fp": 6,
+  "fn": 28,
+  "false_positive_rate": 0.03,
+  "precision_at_real_prevalence": 0.7805089313212196,
+  "median_seconds": 0.0008809423446655274
+ }
+}

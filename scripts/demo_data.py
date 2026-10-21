@@ -43,7 +43,7 @@ def main(args):
             out.append({
                 "id": f"{name}-{int(s)}", "dataset": name, "system": SYSTEMS[name], "name": str(data.data["names"][s]),
                 "label": int(data.labels[s]), "flagged": bool(miss > ckpt["r"]), "misses": int(miss), "r": ckpt["r"],
-                "start": float(data.data["start"][s]), "length": int(len(data.line_indices(s))),
+                "start": float(data.data["start"][s]), "length": len(data.line_indices(s)),
                 "lines": [{"text": clean(raw[i]), "rank": rk, "unseen": k == 3,
                            "expected": [templates.get(str(reverse.get(gid, "")), "?") for gid in gs]}
                           for i, rk, gs, k in zip(lines, ranks, guesses, seq)],

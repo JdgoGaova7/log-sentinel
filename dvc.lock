@@ -1,0 +1,283 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: uv run scripts/download.py HDFS_v1 BGL SSH
+    deps:
+    - path: scripts/download.py
+      hash: md5
+      md5: 93803c8702ee28adb0956b0fb44950ef
+      size: 1647
+    outs:
+    - path: data/raw/BGL
+      hash: md5
+      md5: 93d1d30d25ec01770f67e1fb5f87772c.dir
+      size: 743186277
+      nfiles: 2
+    - path: data/raw/HDFS_v1
+      hash: md5
+      md5: 1a0ca8252c3da4a9b2a91eb4da7fa101.dir
+      size: 1828043147
+      nfiles: 7
+    - path: data/raw/SSH
+      hash: md5
+      md5: 703db07f426d9d92afae35e23c789844.dir
+      size: 73417506
+      nfiles: 1
+  parse:
+    cmd: uv run scripts/parse.py HDFS_v1 BGL SSH
+    deps:
+    - path: data/raw/BGL
+      hash: md5
+      md5: 93d1d30d25ec01770f67e1fb5f87772c.dir
+      size: 743186277
+      nfiles: 2
+    - path: data/raw/HDFS_v1
+      hash: md5
+      md5: 1a0ca8252c3da4a9b2a91eb4da7fa101.dir
+      size: 1828043147
+      nfiles: 7
+    - path: data/raw/SSH
+      hash: md5
+      md5: 703db07f426d9d92afae35e23c789844.dir
+      size: 73417506
+      nfiles: 1
+    - path: scripts/parse.py
+      hash: md5
+      md5: f9bdda1a1a3d35c28ffc31e871730034
+      size: 2434
+    - path: src/log_sentinel/adapters/drain.py
+      hash: md5
+      md5: cf7991cbfc813684b373fc1a4249765f
+      size: 835
+    - path: src/log_sentinel/adapters/loghub.py
+      hash: md5
+      md5: 38b27a855ff02834450ccec071b20100
+      size: 2394
+    outs:
+    - path: data/parsed
+      hash: md5
+      md5: 94b6299cbe2be8f1032d39e1b644d5e7.dir
+      size: 559244700
+      nfiles: 11
+  sequences:
+    cmd: uv run scripts/sequences.py HDFS_v1 BGL
+    deps:
+    - path: data/parsed
+      hash: md5
+      md5: 94b6299cbe2be8f1032d39e1b644d5e7.dir
+      size: 559244700
+      nfiles: 11
+    - path: scripts/sequences.py
+      hash: md5
+      md5: 88aea591d019fa85ec0e43de195e3177
+      size: 3747
+    - path: src/log_sentinel/domain/sequences.py
+      hash: md5
+      md5: ec5ac172a1c4493963c277b4b38ef1e6
+      size: 1833
+    outs:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+  logbert@0:
+    cmd: uv run --group ml scripts/train.py HDFS_v1 --split random
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/train.py
+      hash: md5
+      md5: f3d00087a49aee6c9554d68eb7afdd1b
+      size: 4559
+    - path: src/log_sentinel/application/logbert.py
+      hash: md5
+      md5: 53d03fb90cdb83da6c6b01b907caa4cd
+      size: 8618
+    - path: src/log_sentinel/domain/detection.py
+      hash: md5
+      md5: dccad40b52d873f6a4a6d5f86af6e9b4
+      size: 1182
+    outs:
+    - path: data/models/logbert_HDFS_v1_random.pt
+      hash: md5
+      md5: ff0ae1133fc8650ac186c14068ae1815
+      size: 6509361
+    - path: results/detection/logbert_HDFS_v1_random.json
+      hash: md5
+      md5: 3d92a9ef0044c2f00f3397c8769a1a45
+      size: 808
+  logbert@1:
+    cmd: uv run --group ml scripts/train.py HDFS_v1 --split chrono
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/train.py
+      hash: md5
+      md5: f3d00087a49aee6c9554d68eb7afdd1b
+      size: 4559
+    - path: src/log_sentinel/application/logbert.py
+      hash: md5
+      md5: 53d03fb90cdb83da6c6b01b907caa4cd
+      size: 8618
+    - path: src/log_sentinel/domain/detection.py
+      hash: md5
+      md5: dccad40b52d873f6a4a6d5f86af6e9b4
+      size: 1182
+    outs:
+    - path: data/models/logbert_HDFS_v1_chrono.pt
+      hash: md5
+      md5: 5adf917e1064757d3ad84c6b75f1e73b
+      size: 6511793
+    - path: results/detection/logbert_HDFS_v1_chrono.json
+      hash: md5
+      md5: 0016f4b752685fbf96463be6db7df59a
+      size: 816
+  logbert@2:
+    cmd: uv run --group ml scripts/train.py BGL --split random
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/train.py
+      hash: md5
+      md5: f3d00087a49aee6c9554d68eb7afdd1b
+      size: 4559
+    - path: src/log_sentinel/application/logbert.py
+      hash: md5
+      md5: 53d03fb90cdb83da6c6b01b907caa4cd
+      size: 8618
+    - path: src/log_sentinel/domain/detection.py
+      hash: md5
+      md5: dccad40b52d873f6a4a6d5f86af6e9b4
+      size: 1182
+    outs:
+    - path: data/models/logbert_BGL_random.pt
+      hash: md5
+      md5: ab701b189d4db7ff2d7334e4812f5f52
+      size: 6671837
+    - path: results/detection/logbert_BGL_random.json
+      hash: md5
+      md5: ef66ba622942badd435d0fc01c8ebc19
+      size: 800
+  logbert@3:
+    cmd: uv run --group ml scripts/train.py BGL --split chrono
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/train.py
+      hash: md5
+      md5: f3d00087a49aee6c9554d68eb7afdd1b
+      size: 4559
+    - path: src/log_sentinel/application/logbert.py
+      hash: md5
+      md5: 53d03fb90cdb83da6c6b01b907caa4cd
+      size: 8618
+    - path: src/log_sentinel/domain/detection.py
+      hash: md5
+      md5: dccad40b52d873f6a4a6d5f86af6e9b4
+      size: 1182
+    outs:
+    - path: data/models/logbert_BGL_chrono.pt
+      hash: md5
+      md5: 33a0ad2fe0c69094150085bab319a8d1
+      size: 6644701
+    - path: results/detection/logbert_BGL_chrono.json
+      hash: md5
+      md5: a71a4a7413382bd992c02ce9dc5ac9e1
+      size: 793
+  baselines@0:
+    cmd: uv run --group ml scripts/baselines.py HDFS_v1 --split random
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/baselines.py
+      hash: md5
+      md5: 052d763adea985a53127824274579682
+      size: 2988
+    - path: src/log_sentinel/application/baselines.py
+      hash: md5
+      md5: 58b08070316528bf12778130e9b1e134
+      size: 3433
+    outs:
+    - path: results/detection/baselines_HDFS_v1_random.json
+      hash: md5
+      md5: b579a72e87a756082008d36f6da5e932
+      size: 656
+  baselines@1:
+    cmd: uv run --group ml scripts/baselines.py HDFS_v1 --split chrono
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/baselines.py
+      hash: md5
+      md5: 052d763adea985a53127824274579682
+      size: 2988
+    - path: src/log_sentinel/application/baselines.py
+      hash: md5
+      md5: 58b08070316528bf12778130e9b1e134
+      size: 3433
+    outs:
+    - path: results/detection/baselines_HDFS_v1_chrono.json
+      hash: md5
+      md5: 8eb9f31389622b5a8b4355a7c54be55b
+      size: 658
+  baselines@2:
+    cmd: uv run --group ml scripts/baselines.py BGL --split random
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/baselines.py
+      hash: md5
+      md5: 052d763adea985a53127824274579682
+      size: 2988
+    - path: src/log_sentinel/application/baselines.py
+      hash: md5
+      md5: 58b08070316528bf12778130e9b1e134
+      size: 3433
+    outs:
+    - path: results/detection/baselines_BGL_random.json
+      hash: md5
+      md5: 5c1686e15e0b80c26efc4b726f164a82
+      size: 640
+  baselines@3:
+    cmd: uv run --group ml scripts/baselines.py BGL --split chrono
+    deps:
+    - path: data/sequences
+      hash: md5
+      md5: f0291739bb8c24b85c4103fcbe13b97e.dir
+      size: 44876049
+      nfiles: 2
+    - path: scripts/baselines.py
+      hash: md5
+      md5: 052d763adea985a53127824274579682
+      size: 2988
+    - path: src/log_sentinel/application/baselines.py
+      hash: md5
+      md5: 58b08070316528bf12778130e9b1e134
+      size: 3433
+    outs:
+    - path: results/detection/baselines_BGL_chrono.json
+      hash: md5
+      md5: ceb3a5093abaee4febe77e3169fa9a0e
+      size: 648

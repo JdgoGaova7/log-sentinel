@@ -1,7 +1,7 @@
 # Specialist vs. general LLM: why not just ask a chatbot whether the logs look wrong?
 
 The same question I asked in my bird-identification project
-([bioclip-colombia](https://github.com/Gaova777/bioclip-colombia)), now for logs. A local LLM (qwen3:4b-instruct,
+([bioclip-colombia](https://github.com/JdgoGaova7/bioclip-colombia)), now for logs. A local LLM (qwen3:4b-instruct,
 through Ollama) gets each sequence and answers "anomalous or normal?", with a reason and a confidence. LogBERT answers the same sequences.
 
 ```
